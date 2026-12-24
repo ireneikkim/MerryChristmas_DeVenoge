@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Happy Holidays · from Irene Kim</title>
+<meta name="theme-color" content="#e9dccb">
+<meta property="og:title" content="Happy Holidays">
+<meta property="og:description" content="from Irene Kim">
+<meta property="og:image" content="https://ireneikkim.github.io/MerryChristmas_DeVenoge/thumbnail.png">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#e9dccb}
+#stage{position:fixed;inset:0;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#back{position:absolute;inset:-6%;width:112%;height:112%;filter:blur(26px);display:none}
+#film{position:absolute;display:block;max-width:none}
+.wide #back{display:block}
+.wide #film{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 95%,transparent)}
+#controls{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px}
+button{width:44px;height:44px;border:0;border-radius:50%;padding:11px;background:rgba(255,250,240,.6);color:#6b4710;cursor:pointer}
+button:focus-visible{outline:2px solid #6b4710;outline-offset:2px}
+button[hidden]{display:none}
+svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.on .off,.muted .wave{display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="back" width="96" height="96" aria-hidden="true"></canvas>
+  <video id="film" src="web.mp4" poster="poster.jpg" autoplay muted playsinline preload="auto" aria-label="Champagne holiday greeting from Irene Kim"></video>
+  <div id="controls">
+    <button id="again" hidden aria-label="Play again"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button>
+    <button id="sound" class="muted" aria-label="Turn sound on"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+  </div>
+</div>
+<script>
+// The film is 1080x2340. Its middle 1920 rows (from row 270) hold everything that must stay visible.
+const W=1080,H=2340,TOP=270,CORE=1920;
+const $=id=>document.getElementById(id),stage=$('stage'),film=$('film'),back=$('back'),sound=$('sound'),again=$('again');
+const ctx=back.getContext('2d'),poster=new Image();
+let wide=false;
+function layout(){
+  const w=stage.clientWidth,h=stage.clientHeight;
+  wide=w/h>W/CORE+.002;
+  // phones: fill the screen, trimming only spare wall and marble. wider screens: fit the height, soften the sides.
+  const s=wide?h/CORE:Math.max(w/W,h/H),spare=H*s-h;
+  film.style.width=W*s+'px';film.style.height=H*s+'px';
+  film.style.left=(w-W*s)/2+'px';
+  film.style.top=-(spare*(TOP/(H-CORE)))+'px';
+  stage.classList.toggle('wide',wide);
+  draw();
+}
+function draw(){
+  if(!wide)return;
+  const ready=film.readyState>1,src=ready?film:poster;
+  if(!ready&&!poster.naturalWidth)return;
+  const w=stage.clientWidth,h=stage.clientHeight,n=back.width,k=n/(w*1.12),v=W*h/CORE,
+        x0=((w-v)/2+w*.06)*k,vw=v*k,x1=x0+vw;
+  const band=(sx,sw,dx,dw,flip)=>{ctx.save();if(flip){ctx.translate(2*dx+dw,0);ctx.scale(-1,1)}ctx.drawImage(src,sx,TOP,sw,CORE,dx,0,dw,n);ctx.restore()};
+  band(0,W,x0,vw);
+  band(0,150,0,x0+.5,true);            // tree side
+  band(W-60,60,x1-.5,n-x1+.5,true);    // wall side
+}
+function tick(){draw();requestAnimationFrame(tick)}
+poster.onload=draw;poster.src='poster.jpg';
+addEventListener('resize',layout);addEventListener('orientationchange',layout);
+if(window.ResizeObserver)new ResizeObserver(layout).observe(stage);
+function setSound(on){film.muted=!on;sound.className=on?'on':'muted';sound.setAttribute('aria-label',on?'Turn sound off':'Turn sound on')}
+sound.onclick=()=>{const on=film.muted;setSound(on);if(film.paused&&!film.ended)film.play()};
+again.onclick=()=>{film.currentTime=0;film.play()};
+film.onended=()=>{again.hidden=false};film.onplay=()=>{again.hidden=true};
+film.onclick=()=>{if(film.paused&&!film.ended)film.play()};
+layout();tick();
+const p=film.play();if(p)p.catch(()=>{});
+</script>
+</body>
+</html>
