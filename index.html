@@ -30,7 +30,7 @@ svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-wi
 <body>
 <div id="stage">
   <canvas id="back" width="96" height="96" aria-hidden="true"></canvas>
-  <video id="film" src="web.mp4?v=5" poster="poster.jpg?v=5" autoplay muted playsinline preload="auto" aria-label="Champagne holiday greeting from Irene Kim"></video>
+  <video id="film" src="web.mp4?v=6" poster="poster.jpg?v=6" autoplay muted playsinline preload="auto" aria-label="Champagne holiday greeting from Irene Kim"></video>
   <div id="controls">
     <button id="again" hidden aria-label="Play again"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button>
     <button id="sound" class="muted" aria-label="Turn sound on"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
@@ -65,7 +65,7 @@ function draw(){
   band(W-60,60,x1-.5,n-x1+.5,true);    // wall side
 }
 function tick(){draw();requestAnimationFrame(tick)}
-poster.onload=draw;poster.src='poster.jpg?v=5';
+poster.onload=draw;poster.src='poster.jpg?v=6';
 addEventListener('resize',layout);addEventListener('orientationchange',layout);
 if(window.ResizeObserver)new ResizeObserver(layout).observe(stage);
 function setSound(on){film.muted=!on;sound.className=on?'on':'muted';sound.setAttribute('aria-label',on?'Turn sound off':'Turn sound on')}
